@@ -13,11 +13,18 @@ const { isLive, toggle: toggleLive } = useLiveUpdate();
 
 const { marketStore, chartStore } = useMarketData();
 
-const { assets, selectedId, selectedAsset, candles } = storeToRefs(marketStore);
+const { assets, selectedId, selectedAsset, candles, isLoading, error } =
+  storeToRefs(marketStore);
 
 const { interval, settings } = storeToRefs(chartStore);
 
 const showSettings = ref(false);
+
+// 자산 목록 자체가 실패했으면 목록부터 요청. 아니면 캔들만 다시 요청
+const retry = () => {
+  if (assets.value.length === 0) marketStore.fetchAssetList();
+  else marketStore.fetchCandleList(interval.value);
+};
 </script>
 
 <template>
@@ -43,7 +50,13 @@ const showSettings = ref(false);
         @update="chartStore.updateSettings"
         @reset="chartStore.resetSettings"
       />
-      <MarketChart :candles="candles" :settings="settings" />
+      <MarketChart
+        :candles="candles"
+        :settings="settings"
+        :loading="isLoading"
+        :error="error"
+        @retry="retry"
+      />
     </section>
   </div>
 </template>

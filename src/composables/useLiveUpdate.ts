@@ -35,7 +35,7 @@ export function useLiveUpdate() {
 
   const toggle = () => (isLive.value ? stop() : start());
 
-  // 화면을 떠날 때 타이머가 남지 않게 정리
+  // 화면을 떠날 때 타이머가 남지 않도록
   onBeforeUnmount(stop);
 
   return { isLive, toggle };

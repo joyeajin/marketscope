@@ -26,7 +26,7 @@ export const useChartStore = defineStore("chart", () => {
       ? stored.interval
       : "1M";
 
-  // 기본값 위에 덮어써서, 새로 추가된 설정 필드가 없어도 안전하게 동작
+  // 기본값 위에 덮어써서 새로 추가된 설정 필드가 없어도 안전하게 동작
   const initialSettings: ChartSettings = {
     ...DEFAULT_CHART_SETTINGS,
     ...stored?.settings,

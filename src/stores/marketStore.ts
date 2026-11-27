@@ -60,11 +60,13 @@ export const useMarketStore = defineStore("market", () => {
   // 캔들 데이터 조회
   // ==========================================
 
+  let candleRequestId = 0;
+
   const fetchCandleList = async (interval: ChartInterval) => {
     if (!selectedId.value) return;
 
-    // 자산을 빠르게 바꿀 때 이전 응답이 덮어쓰지 않도록 요청 번호 확인
-    const currentRequestId = ++requestId;
+    // 요청마다 번호를 매겨 마지막 요청의 응답만 반영
+    const requestId = ++candleRequestId;
 
     isLoading.value = true;
 
@@ -73,21 +75,15 @@ export const useMarketStore = defineStore("market", () => {
     try {
       const data = await fetchCandles(selectedId.value, interval);
 
-      if (currentRequestId !== requestId) return;
+      if (requestId !== candleRequestId) return;
 
       candles.value = data;
+    } catch {
+      if (requestId !== candleRequestId) return;
 
-      lastTick.value = null;
-    } catch (err) {
-      if (currentRequestId !== requestId) return;
-
-      console.error("캔들 데이터 조회 실패:", err);
-
-      error.value = "차트 데이터를 불러오는 데 실패했습니다.";
+      error.value = "차트 데이터를 불러오지 못했습니다.";
     } finally {
-      if (currentRequestId === requestId) {
-        isLoading.value = false;
-      }
+      if (requestId === candleRequestId) isLoading.value = false;
     }
   };
 
@@ -161,7 +157,7 @@ export const useMarketStore = defineStore("market", () => {
 
     const last = list[list.length - 1];
 
-    if (!last) return;
+    if (!last || isLoading.value) return;
 
     tickCount += 1;
 
