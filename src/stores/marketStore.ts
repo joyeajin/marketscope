@@ -4,6 +4,7 @@ import { computed, ref, shallowRef } from "vue";
 import { fetchAssets, fetchCandles } from "@/services/marketApi";
 
 import type { Asset, AssetId, Candle } from "@/types/market";
+import { INTERVAL_STEP_SECONDS } from "@/types/chart";
 import type { ChartInterval } from "@/types/chart";
 
 export const useMarketStore = defineStore("market", () => {
@@ -142,6 +143,76 @@ export const useMarketStore = defineStore("market", () => {
     window.clearInterval(liveTimer);
   };
 
+  // ==========================================
+  // 가상 실시간 틱
+  // ==========================================
+
+  const TICKS_PER_CANDLE = 20;
+
+  let tickCount = 0;
+
+  const random = (min: number, max: number) =>
+    min + Math.random() * (max - min);
+
+  const round = (value: number) => Math.round(value * 100) / 100;
+
+  const applyTick = (interval: ChartInterval) => {
+    const list = candles.value;
+
+    const last = list[list.length - 1];
+
+    if (!last) return;
+
+    tickCount += 1;
+
+    const isNewCandle = tickCount % TICKS_PER_CANDLE === 0;
+
+    const base = isNewCandle ? last.close : last.close;
+
+    // 한 틱에 ±0.3% 안에서 가격이 움직임
+    const close = round(base * (1 + random(-0.003, 0.003)));
+
+    let next: Candle;
+
+    if (isNewCandle) {
+      next = {
+        time: last.time + INTERVAL_STEP_SECONDS[interval],
+        open: last.close,
+        high: Math.max(last.close, close),
+        low: Math.min(last.close, close),
+        close,
+        volume: Math.round(random(1_000, 5_000)),
+      };
+    } else {
+      next = {
+        ...last,
+        close,
+        high: Math.max(last.high, close),
+        low: Math.min(last.low, close),
+        volume: last.volume + Math.round(random(50, 400)),
+      };
+    }
+
+    // 나머지 캔들 객체는 그대로 두고 마지막만 교체/추가
+    candles.value = isNewCandle
+      ? [...list, next]
+      : [...list.slice(0, -1), next];
+
+    // 목록의 현재가와 등락률도 같이 갱신
+    assets.value = assets.value.map((asset) => {
+      if (asset.id !== selectedId.value) return asset;
+
+      // 이전 종가 = 현재가 / (1 + 등락률)
+      const prevClose = asset.price / (1 + asset.changePercent / 100);
+
+      return {
+        ...asset,
+        price: close,
+        changePercent: round((close / prevClose - 1) * 100),
+      };
+    });
+  };
+
   return {
     assets,
     selectedId,
@@ -157,5 +228,6 @@ export const useMarketStore = defineStore("market", () => {
     selectAsset,
     startLive,
     stopLive,
+    applyTick,
   };
 });

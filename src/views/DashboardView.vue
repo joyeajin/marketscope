@@ -7,6 +7,9 @@ import AssetSummary from "@/components/market/AssetSummary.vue";
 import ChartToolbar from "@/components/chart/ChartToolbar.vue";
 import MarketChart from "@/components/chart/MarketChart.vue";
 import ChartSettingsPanel from "@/components/chart/ChartSettingsPanel.vue";
+import { useLiveUpdate } from "@/composables/useLiveUpdate";
+
+const { isLive, toggle: toggleLive } = useLiveUpdate();
 
 const { marketStore, chartStore } = useMarketData();
 
@@ -29,8 +32,10 @@ const showSettings = ref(false);
       <AssetSummary :asset="selectedAsset" />
       <ChartToolbar
         :interval="interval"
+        :is-live="isLive"
         @update:interval="chartStore.changeInterval"
         @toggle-settings="showSettings = !showSettings"
+        @toggle-live="toggleLive"
       />
       <ChartSettingsPanel
         v-if="showSettings"

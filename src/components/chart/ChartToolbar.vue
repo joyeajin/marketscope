@@ -4,11 +4,13 @@ import type { ChartInterval } from "@/types/chart";
 
 defineProps<{
   interval: ChartInterval;
+  isLive: boolean;
 }>();
 
 defineEmits<{
   (e: "update:interval", value: ChartInterval): void;
   (e: "toggle-settings"): void;
+  (e: "toggle-live"): void;
 }>();
 </script>
 
@@ -22,6 +24,11 @@ defineEmits<{
     >
       {{ item }}
     </button>
+
+    <button :class="['live', { on: isLive }]" @click="$emit('toggle-live')">
+      {{ isLive ? "Live ON" : "Live OFF" }}
+    </button>
+
     <button class="settings" @click="$emit('toggle-settings')">설정</button>
   </div>
 </template>
@@ -47,7 +54,7 @@ button {
   }
 }
 
-.settings {
+.live {
   margin-left: auto;
 }
 </style>

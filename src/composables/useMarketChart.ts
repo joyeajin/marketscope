@@ -209,7 +209,31 @@ export function useMarketChart(
     setChartData();
   });
 
-  watch(candles, () => chart && setChartData());
+  // 마지막 캔들만 바뀐 경우(틱)는 전체를 다시 그리지 않고 update로 반영
+  function updateLastCandle(): void {
+    makeChartData();
+
+    const candle = candleArray[candleArray.length - 1];
+    const volume = volumeArray[volumeArray.length - 1];
+    const ma = maArray[maArray.length - 1];
+
+    if (candle) candleStickSeries.update(candle);
+    if (volume) volumeSeries.update(volume);
+    if (ma) maLine.update(ma);
+  }
+
+  watch(candles, (next, prev) => {
+    if (!chart) return;
+
+    // 첫 캔들이 같은 객체이고 길이가 같거나 1개 늘었으면 틱으로 판단
+    const isTick =
+      prev.length > 0 &&
+      next[0] === prev[0] &&
+      (next.length === prev.length || next.length === prev.length + 1);
+
+    if (isTick) updateLastCandle();
+    else setChartData();
+  });
 
   // 색상이나 MA 기간이 바뀌면 거래량 색, MA 데이터를 다시 계산
   watch(
