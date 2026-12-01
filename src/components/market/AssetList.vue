@@ -68,4 +68,9 @@ input {
   text-align: center;
   color: var(--sub);
 }
+
+ul {
+  max-height: 520px;
+  overflow-y: auto;
+}
 </style>

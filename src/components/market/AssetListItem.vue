@@ -13,7 +13,12 @@ defineEmits<{
 </script>
 
 <template>
-  <li :class="['item', { active }]" @click="$emit('select', asset.id)">
+  <li
+    :class="['item', { active }]"
+    @click="$emit('select', asset.id)"
+    tabindex="0"
+    @keydown.enter="$emit('select', asset.id)"
+  >
     <div class="name">
       <strong>{{ asset.symbol }}</strong>
       <p>{{ asset.name }}</p>

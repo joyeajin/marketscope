@@ -101,4 +101,10 @@ const { hovered } = useMarketChart(
     transform: rotate(360deg);
   }
 }
+
+@media (max-width: 768px) {
+  .chart {
+    height: 340px;
+  }
+}
 </style>
