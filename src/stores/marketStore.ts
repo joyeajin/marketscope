@@ -25,8 +25,6 @@ export const useMarketStore = defineStore("market", () => {
 
   const error = ref<string | null>(null);
 
-  let requestId = 0;
-
   let liveTimer: number | undefined;
 
   // ==========================================
