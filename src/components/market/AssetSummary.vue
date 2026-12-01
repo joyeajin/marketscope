@@ -4,6 +4,7 @@ import { formatPercent, formatPrice } from "@/utils/formatters";
 
 defineProps<{
   asset: Asset | null;
+  withLink?: boolean;
 }>();
 </script>
 
@@ -20,6 +21,14 @@ defineProps<{
         {{ formatPercent(asset.changePercent) }}
       </span>
     </div>
+
+    <RouterLink
+      v-if="withLink"
+      class="detail"
+      :to="{ name: 'asset-detail', params: { id: asset.id } }"
+    >
+      상세 보기 →
+    </RouterLink>
   </div>
 </template>
 
@@ -54,5 +63,16 @@ h2 small {
 
 .down {
   color: var(--down);
+}
+
+.detail {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--sub);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text);
+  }
 }
 </style>

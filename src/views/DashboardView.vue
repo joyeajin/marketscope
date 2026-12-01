@@ -1,30 +1,13 @@
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
-import { ref } from "vue";
 import { useMarketData } from "@/composables/useMarketData";
 import AssetList from "@/components/market/AssetList.vue";
 import AssetSummary from "@/components/market/AssetSummary.vue";
-import ChartToolbar from "@/components/chart/ChartToolbar.vue";
-import MarketChart from "@/components/chart/MarketChart.vue";
-import ChartSettingsPanel from "@/components/chart/ChartSettingsPanel.vue";
-import { useLiveUpdate } from "@/composables/useLiveUpdate";
+import ChartPanel from "@/components/chart/ChartPanel.vue";
 
-const { isLive, toggle: toggleLive } = useLiveUpdate();
+const { marketStore } = useMarketData();
 
-const { marketStore, chartStore } = useMarketData();
-
-const { assets, selectedId, selectedAsset, candles, isLoading, error } =
-  storeToRefs(marketStore);
-
-const { interval, settings } = storeToRefs(chartStore);
-
-const showSettings = ref(false);
-
-// 자산 목록 자체가 실패했으면 목록부터 요청. 아니면 캔들만 다시 요청
-const retry = () => {
-  if (assets.value.length === 0) marketStore.fetchAssetList();
-  else marketStore.fetchCandleList(interval.value);
-};
+const { assets, selectedId, selectedAsset } = storeToRefs(marketStore);
 </script>
 
 <template>
@@ -36,27 +19,8 @@ const retry = () => {
     />
 
     <section class="card main">
-      <AssetSummary :asset="selectedAsset" />
-      <ChartToolbar
-        :interval="interval"
-        :is-live="isLive"
-        @update:interval="chartStore.changeInterval"
-        @toggle-settings="showSettings = !showSettings"
-        @toggle-live="toggleLive"
-      />
-      <ChartSettingsPanel
-        v-if="showSettings"
-        :settings="settings"
-        @update="chartStore.updateSettings"
-        @reset="chartStore.resetSettings"
-      />
-      <MarketChart
-        :candles="candles"
-        :settings="settings"
-        :loading="isLoading"
-        :error="error"
-        @retry="retry"
-      />
+      <AssetSummary :asset="selectedAsset" with-link />
+      <ChartPanel />
     </section>
   </div>
 </template>
