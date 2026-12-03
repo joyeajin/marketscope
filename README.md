@@ -16,6 +16,7 @@
 - 가상 실시간 갱신 (1초 틱, series.update 사용)
 - 자산 검색 / 선택, 자산 상세 화면
 - 로딩 / 에러 / 빈 상태 처리
+- 핵심 로직 단위 테스트 20개 (Vitest): 지표 계산, 포맷터, 통계, 저장소 복원
 
 ## Tech Stack
 
@@ -108,4 +109,5 @@ Lightweight Charts는 DOM 컨테이너에 직접 그리는 명령형 라이브�
 npm install
 npm run dev
 npm run build
+npm run test:run
 ```
